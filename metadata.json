@@ -1,0 +1,6 @@
+{
+  "name": "You Are Covered",
+  "description": "GitHub PR coverage visualization companion web app and Chrome extension.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,42 @@
+{
+  "entities": {
+    "repositories": {
+      "collection": "repositories",
+      "fields": {
+        "id": "string",
+        "owner": "string",
+        "name": "string",
+        "createdAt": "timestamp",
+        "latestCoverage": "number",
+        "latestCommit": "string",
+        "token": "string",
+        "createdBy": "string"
+      }
+    },
+    "commits": {
+      "collection": "commits",
+      "fields": {
+        "id": "string",
+        "repoId": "string",
+        "commitSha": "string",
+        "coverage": "number",
+        "timestamp": "timestamp",
+        "uploadedBy": "string"
+      }
+    },
+    "coverage_files": {
+      "collection": "commits/{commitId}/files",
+      "fields": {
+        "filePath": "string",
+        "coveredLines": "array",
+        "uncoveredLines": "array",
+        "partialLines": "array",
+        "totalLines": "number",
+        "hitCount": "number"
+      }
+    }
+  },
+  "firestore": {
+    "rules": "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /repositories/{repoId} {\n      allow read, write: if request.auth != null;\n    }\n    match /commits/{commitId} {\n      allow read, write: if true;\n      match /files/{fileId} {\n        allow read, write: if true;\n      }\n    }\n  }\n}"
+  }
+}

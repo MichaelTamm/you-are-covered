@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "You Are Covered",
+  "version": "1.0.0",
+  "description": "Visualizes test coverage on GitHub PRs and files.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://github.com/*",
+    "https://*.run.app/*",
+    "https://you-are-covered.web.app/*",
+    "http://localhost:3000/*"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://github.com/*",
+        "https://*.run.app/*",
+        "https://you-are-covered.web.app/*",
+        "http://localhost:3000/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

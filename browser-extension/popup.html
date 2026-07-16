@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        width: 320px;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        padding: 0;
+        margin: 0;
+        background-color: #f8fafc;
+        color: #0f172a;
+      }
+      .header {
+        background-color: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .logo {
+        width: 24px;
+        height: 24px;
+        background-color: #4f46e5;
+        color: #ffffff;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 14px;
+      }
+      .title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e293b;
+      }
+      .content {
+        padding: 20px;
+      }
+      .card {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 14px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      }
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 500;
+        margin-bottom: 8px;
+      }
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+      .status-dot.active {
+        background-color: #22c55e;
+      }
+      .status-dot.inactive {
+        background-color: #f59e0b;
+      }
+      .text-small {
+        font-size: 11px;
+        color: #64748b;
+        margin-bottom: 12px;
+        line-height: 1.4;
+      }
+      .btn {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+        background-color: #4f46e5;
+        color: #ffffff;
+        border: none;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.15s;
+        text-decoration: none;
+      }
+      .btn:hover {
+        background-color: #4338ca;
+      }
+      .btn-secondary {
+        background-color: #ffffff;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        margin-top: 8px;
+      }
+      .btn-secondary:hover {
+        background-color: #f8fafc;
+      }
+      .repo-info {
+        font-family: monospace;
+        font-size: 11px;
+        background-color: #f1f5f9;
+        padding: 4px 8px;
+        border-radius: 4px;
+        color: #334155;
+        margin-top: 4px;
+        word-break: break-all;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="logo">C</div>
+      <div class="title">You Are Covered</div>
+    </div>
+    <div class="content">
+      <div id="active-state" class="card" style="display: none;">
+        <div class="status">
+          <div class="status-dot active"></div>
+          <span>Status: Aktiviert</span>
+        </div>
+        <p class="text-small">
+          Die Abdeckung für das folgende aktive Repository wird automatisch auf GitHub visualisiert:
+        </p>
+        <div class="repo-info" id="active-repo">owner/repo</div>
+      </div>
+
+      <div id="inactive-state" class="card">
+        <div class="status">
+          <div class="status-dot inactive"></div>
+          <span>Status: Nicht angemeldet</span>
+        </div>
+        <p class="text-small">
+          Es wurde kein Token für das aktuelle GitHub Repository gefunden. Bitte melde dich in der Web-App an, um dein Repository zu aktivieren.
+        </p>
+        <button id="btn-login" class="btn">In der Web-App anmelden</button>
+      </div>
+
+      <button id="btn-instructions" class="btn btn-secondary">Installationsanleitung</button>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

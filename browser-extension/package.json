@@ -1,0 +1,13 @@
+{
+  "name": "browser-extension",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Browser extension for showing coverage in GitHub",
+  "scripts": {
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.260",
+    "typescript": "~5.8.2"
+  }
+}
