@@ -1,6 +1,6 @@
 import {NextRequest, NextResponse} from 'next/server';
 import {collection, query, where, getDocs, doc, setDoc, updateDoc, addDoc} from 'firebase/firestore';
-import {db} from '@/lib/firebase';
+import {firestore} from '@/lib/firebase';
 
 interface FileCoverage {
   filePath: string;
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
 
     // Find repository with this token
     console.log('[API Upload] Looking up repo for token');
-    const reposRef = collection(db, 'repositories');
+    const reposRef = collection(firestore, 'repositories');
     const q = query(reposRef, where('token', '==', token));
     const reposSnap = await getDocs(q);
 
@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
 
     // 4. Save Commit Document
     const commitId = `${repoId}_${commitSha}`;
-    const commitDocRef = doc(db, 'commits', commitId);
+    const commitDocRef = doc(firestore, 'commits', commitId);
 
     const commitPayload = {
       id: commitId,
@@ -157,7 +157,7 @@ export async function POST(request: NextRequest) {
     for (const file of parsedFiles) {
       // Create a unique clean ID for the file to prevent path slash issues in Firestore document ID
       const safeFileId = file.filePath.replace(/\//g, '__');
-      const fileDocRef = doc(db, 'commits', commitId, 'files', safeFileId);
+      const fileDocRef = doc(firestore, 'commits', commitId, 'files', safeFileId);
 
       await setDoc(fileDocRef, {
         filePath: file.filePath,
@@ -171,7 +171,7 @@ export async function POST(request: NextRequest) {
 
     // 6. Update Repository with latest details
     console.log(`[API Upload] Updating repository with latest commit & coverage`);
-    const repoDocRef = doc(db, 'repositories', repoId);
+    const repoDocRef = doc(firestore, 'repositories', repoId);
     await updateDoc(repoDocRef, {
       latestCoverage: coveragePercent,
       latestCommit: commitSha,

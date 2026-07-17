@@ -1,5 +1,5 @@
 // You Are Covered - Chrome Extension Popup Script
-console.log('[You Are Covered Extension] Popup script initializing...');
+console.log('[You Are Covered Browser Extension] Popup script initializing...');
 
 document.addEventListener('DOMContentLoaded', () => {
   const activeState = document.getElementById('active-state');
@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
       companionHost = result.companionHost;
     }
 
-    console.log('[You Are Covered Extension] Storage retrieved:', { tokens, lastActiveRepo, companionHost });
+    console.log('[You Are Covered Browser Extension] Storage retrieved:', { tokens, lastActiveRepo, companionHost });
 
     // Try to find the active GitHub repository from the current active tab
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const repoToShow = currentRepoKey || lastActiveRepo;
       const tokenExists = repoToShow && tokens[repoToShow];
 
-      console.log(`[You Are Covered Extension] Repo Context: "${currentRepoKey}", Active Token Exists: ${!!tokenExists}`);
+      console.log(`[You Are Covered Browser Extension] Repo Context: "${currentRepoKey}", Active Token Exists: ${!!tokenExists}`);
 
       if (tokenExists) {
         if (activeState) activeState.style.display = 'block';
@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Action listeners
   if (btnLogin) {
     btnLogin.addEventListener('click', () => {
-      console.log(`[You Are Covered Extension] Navigating user to web-app: ${companionHost}`);
+      console.log(`[You Are Covered Browser Extension] Navigating user to web-app: ${companionHost}`);
       chrome.tabs.create({ url: companionHost });
     });
   }

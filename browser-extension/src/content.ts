@@ -1,5 +1,5 @@
 // You Are Covered - Chrome Extension Content Script
-console.log('[You Are Covered Extension] Content script successfully loaded.');
+console.log('[You Are Covered Browser Extension] Content script successfully loaded.');
 
 const currentOrigin = window.location.origin;
 
@@ -13,64 +13,61 @@ function isWebAppPage(): boolean {
 }
 
 if (isWebAppPage()) {
-  console.log('[You Are Covered Extension] Running inside the You Are Covered Web App page.');
+  console.log('[You Are Covered Browser Extension] Running inside the You Are Covered Web App page.');
 
-  // Signal back to the web app that the extension is active
+  // Signal back to the web app that the browser extension is active ...
   const signalInstalled = () => {
-    document.documentElement.dataset.ycExtensionInstalled = 'true';
-    window.dispatchEvent(new CustomEvent('yc-extension-installed'));
+    document.documentElement.dataset.youAreCoveredBrowserExtensionInstalled = "true";
+    window.dispatchEvent(new CustomEvent('you-are-covered-browser-extension-installed'));
   };
 
   // Signal immediately and also on intervals/loads
   signalInstalled();
-  setInterval(signalInstalled, 1000);
+  setInterval(signalInstalled, 1019);
 
-  // OPTION A: Periodically scan for the hidden active token element
+  // Periodically scan for the hidden active token element
   setInterval(() => {
-    const tokenEl = document.getElementById('yc-active-token');
-    if (tokenEl) {
-      const token = tokenEl.getAttribute('data-token');
-      const repo = tokenEl.getAttribute('data-repo');
-      
+    const tokenElement = document.getElementById('you-are-covered-active-token');
+    if (tokenElement) {
+      const token = tokenElement.getAttribute('data-token');
+      const repo = tokenElement.getAttribute('data-repo');
       if (token && repo) {
         chrome.storage.local.get(['tokens'], (result) => {
-          const tokens = result.tokens || {};
-          if (tokens[repo.toLowerCase()] !== token) {
-            tokens[repo.toLowerCase()] = token;
-            
+          const tokens = (result.tokens || {}) as { [repo: string]: string };
+          if (tokens[repo] !== token) {
+            tokens[repo] = token;
             // Also store the active companion host so we know where to fetch the API from!
             chrome.storage.local.set({ 
               tokens,
-              lastActiveRepo: repo.toLowerCase(),
+              lastActiveRepo: repo,
               companionHost: window.location.origin
             }, () => {
-              console.log(`[You Are Covered Extension] [Option A] Automatically grabbed and saved upload token for repo: ${repo}`);
+              console.log(`[You Are Covered Browser Extension] Grabbed token for repo ${repo} from`, tokenElement);
             });
           }
         });
       }
     }
-  }, 1000);
+  }, 1087);
 
-  // OPTION B: Listen for message transmissions from the web app
+  // Listen for message transmissions from the web app
   window.addEventListener('message', (event) => {
     // Security check - only accept messages from our page
     if (event.source !== window) return;
 
-    if (event.data && event.data.type === 'YC_ACTIVE_TOKEN') {
+    if (event.data && event.data.type === 'YOU_ARE_COVERED_ACTIVE_TOKEN') {
       const { repo, token } = event.data;
       if (repo && token) {
         chrome.storage.local.get(['tokens'], (result) => {
-          const tokens = result.tokens || {};
-          if (tokens[repo.toLowerCase()] !== token) {
-            tokens[repo.toLowerCase()] = token;
-            
-            chrome.storage.local.set({ 
+          const tokens = (result.tokens || {}) as { [repo: string]: string };
+          if (tokens[repo] !== token) {
+            tokens[repo] = token;
+            chrome.storage.local.set({
               tokens,
-              lastActiveRepo: repo.toLowerCase(),
+              lastActiveRepo: repo,
               companionHost: window.location.origin
             }, () => {
-              console.log(`[You Are Covered Extension] [Option B] Received token via postMessage for: ${repo}`);
+              console.log(`[You Are Covered Browser Extension] Received token via postMessage for: ${repo}`);
             });
           }
         });
@@ -79,7 +76,7 @@ if (isWebAppPage()) {
   });
 
 } else if (currentOrigin.includes('github.com')) {
-  console.log('[You Are Covered Extension] Running inside GitHub.');
+  console.log('[You Are Covered Browser Extension] Running inside GitHub.');
 
   // Extract repo from GitHub URL, e.g. github.com/owner/repo
   const pathParts = window.location.pathname.split('/');
@@ -88,7 +85,7 @@ if (isWebAppPage()) {
     const repoName = pathParts[2];
     const currentRepoKey = `${owner}/${repoName}`.toLowerCase();
 
-    console.log(`[You Are Covered Extension] Detected repository context: ${currentRepoKey}`);
+    console.log(`[You Are Covered Browser Extension] Detected repository context: ${currentRepoKey}`);
 
     // Try to get token from storage
     chrome.storage.local.get(['tokens', 'companionHost'], (result) => {
@@ -97,11 +94,11 @@ if (isWebAppPage()) {
       const host = result.companionHost || 'https://you-are-covered.web.app';
 
       if (!token) {
-        console.log(`[You Are Covered Extension] No auth token found for ${currentRepoKey}. Please sign in to the web app.`);
+        console.log(`[You Are Covered Browser Extension] No auth token found for ${currentRepoKey}. Please sign in to the web app.`);
         return;
       }
 
-      console.log(`[You Are Covered Extension] Found token for ${currentRepoKey}. Registering DOM observer for code highlighting...`);
+      console.log(`[You Are Covered Browser Extension] Found token for ${currentRepoKey}. Registering DOM observer for code highlighting...`);
       
       // Let's run initial highlight and set up an observer for dynamic page loads (SPAs)
       highlightGitHubCode(currentRepoKey, token, host);
@@ -110,7 +107,7 @@ if (isWebAppPage()) {
       setInterval(() => {
         if (window.location.pathname !== lastPath) {
           lastPath = window.location.pathname;
-          console.log('[You Are Covered Extension] Path changed, re-applying coverage highlights...');
+          console.log('[You Are Covered Browser Extension] Path changed, re-applying coverage highlights...');
           highlightGitHubCode(currentRepoKey, token, host);
         }
       }, 2000);
@@ -133,14 +130,14 @@ async function highlightGitHubCode(repo: string, token: string, host: string) {
     if (fileHeader) {
       const filePath = fileHeader.textContent || '';
       if (filePath) {
-        console.log(`[You Are Covered Extension] Single file view: ${filePath}`);
+        console.log(`[You Are Covered Browser Extension] Single file view: ${filePath}`);
         await highlightFileBlock(document.body, repo, token, host, filePath);
       }
     }
     return;
   }
 
-  console.log(`[You Are Covered Extension] Found ${fileBlocks.length} file blocks on page.`);
+  console.log(`[You Are Covered Browser Extension] Found ${fileBlocks.length} file blocks on page.`);
   for (const block of Array.from(fileBlocks)) {
     const fileHeaderEl = block.querySelector('.link-gray-dark, [data-path]');
     let filePath = '';
@@ -149,7 +146,7 @@ async function highlightGitHubCode(repo: string, token: string, host: string) {
     }
 
     if (filePath) {
-      console.log(`[You Are Covered Extension] File block path: ${filePath}`);
+      console.log(`[You Are Covered Browser Extension] File block path: ${filePath}`);
       await highlightFileBlock(block as HTMLElement, repo, token, host, filePath);
     }
   }
@@ -159,7 +156,7 @@ async function highlightFileBlock(container: HTMLElement, repo: string, token: s
   try {
     // Call our Web App API to get coverage data
     const apiEndpoint = `${host}/api/coverage?repo=${encodeURIComponent(repo)}&file=${encodeURIComponent(file)}`;
-    console.log(`[You Are Covered Extension] Fetching coverage details from: ${apiEndpoint}`);
+    console.log(`[You Are Covered Browser Extension] Fetching coverage details from: ${apiEndpoint}`);
 
     const res = await fetch(apiEndpoint, {
       headers: {
@@ -168,17 +165,17 @@ async function highlightFileBlock(container: HTMLElement, repo: string, token: s
     });
 
     if (!res.ok) {
-      console.log(`[You Are Covered Extension] No coverage found for file: ${file} (HTTP ${res.status})`);
+      console.log(`[You Are Covered Browser Extension] No coverage found for file: ${file} (HTTP ${res.status})`);
       return;
     }
 
     const data = await res.json();
     if (!data.hasCoverage || !data.lines) {
-      console.log(`[You Are Covered Extension] Coverage unavailable for ${file}`);
+      console.log(`[You Are Covered Browser Extension] Coverage unavailable for ${file}`);
       return;
     }
 
-    console.log(`[You Are Covered Extension] Highlight data loaded for ${file}. Highlighting lines...`);
+    console.log(`[You Are Covered Browser Extension] Highlight data loaded for ${file}. Highlighting lines...`);
 
     // Highlight the lines in the DOM
     // GitHub diff lines have row numbers. We find rows and check the line numbers.
@@ -216,6 +213,6 @@ async function highlightFileBlock(container: HTMLElement, repo: string, token: s
     });
 
   } catch (error) {
-    console.error(`[You Are Covered Extension] Failed to highlight file ${file}:`, error);
+    console.error(`[You Are Covered Browser Extension] Failed to highlight file ${file}:`, error);
   }
 }

@@ -1,42 +1,24 @@
 'use client';
 
-import {useState, useEffect} from 'react';
+import {useEffect, useState} from 'react';
+import {GithubAuthProvider, onAuthStateChanged, signInWithPopup, signOut, User} from 'firebase/auth';
+import {collection, doc, onSnapshot, query, setDoc, where} from 'firebase/firestore';
+import {auth, firestore} from '@/lib/firebase';
 import {
-  GithubAuthProvider,
-  signInWithPopup,
-  signOut,
-  onAuthStateChanged,
-  User
-} from 'firebase/auth';
-import {
-  collection,
-  addDoc,
-  getDocs,
-  query,
-  where,
-  onSnapshot,
-  doc,
-  setDoc,
-  orderBy
-} from 'firebase/firestore';
-import {auth, db} from '@/lib/firebase';
-import {
-  FolderGit2,
-  FileText,
   Activity,
-  AlertTriangle,
-  Download,
-  Terminal,
-  RefreshCw,
-  Plus,
-  LogOut,
-  ShieldAlert,
-  Settings,
-  Layers,
   ChevronRight,
+  Download,
   Eye,
-  Github
+  FileText,
+  FolderGit2,
+  Layers,
+  LogOut,
+  Plus,
+  RefreshCw,
+  ShieldAlert,
+  Terminal,
 } from 'lucide-react';
+import GitHubLogo from '@/components/GitHubLogo';
 
 interface Repository {
   id: string;
@@ -108,7 +90,7 @@ export default function Home() {
   useEffect(() => {
     // Check initial dataset attribute
     const checkExtension = () => {
-      const isInstalled = document.documentElement.dataset.ycExtensionInstalled === 'true';
+      const isInstalled = document.documentElement.dataset.youAreCoveredBrowserExtensionInstalled === 'true';
       setIsExtensionInstalled(isInstalled);
       console.log(`[You Are Covered WebApp] Checking extension state via dataset: ${isInstalled}`);
     };
@@ -119,15 +101,15 @@ export default function Home() {
 
     // Listen to custom event from the extension
     const handleExtensionInstalledEvent = () => {
-      console.log('[You Are Covered WebApp] Received CustomEvent: "yc-extension-installed"');
+      console.log('[You Are Covered WebApp] Received CustomEvent: "you-are-covered-browser-extension-installed"');
       setIsExtensionInstalled(true);
     };
 
-    window.addEventListener('yc-extension-installed', handleExtensionInstalledEvent);
+    window.addEventListener('you-are-covered-browser-extension-installed', handleExtensionInstalledEvent);
 
     return () => {
       clearInterval(interval);
-      window.removeEventListener('yc-extension-installed', handleExtensionInstalledEvent);
+      window.removeEventListener('you-are-covered-browser-extension-installed', handleExtensionInstalledEvent);
     };
   }, []);
 
@@ -137,7 +119,7 @@ export default function Home() {
 
     console.log('[You Are Covered WebApp] Fetching repositories for user:', user.uid);
     const reposQuery = query(
-      collection(db, 'repositories'),
+      collection(firestore, 'repositories'),
       where('createdBy', '==', user.uid)
     );
 
@@ -174,7 +156,7 @@ export default function Home() {
 
     console.log('[You Are Covered WebApp] Fetching commits for repo ID:', selectedRepo.id);
     const commitsQuery = query(
-      collection(db, 'commits'),
+      collection(firestore, 'commits'),
       where('repoId', '==', selectedRepo.id)
     );
 
@@ -208,14 +190,8 @@ export default function Home() {
   useEffect(() => {
     if (!selectedRepo) return;
 
-    // Log the transmission mechanism silently for developers
-    console.log(`[You Are Covered WebApp] [Debug communication] Transmitting active repository token to extension background context.`);
-    console.log(`[You Are Covered WebApp] Option A: Active token updated in hidden element with ID "yc-active-token"`);
-    console.log(`[You Are Covered WebApp] Option B: Dispatching postMessage containing active token...`);
-
-    // Dispatch Option B window message
     window.postMessage({
-      type: 'YC_ACTIVE_TOKEN',
+      type: 'YOU_ARE_COVERED_ACTIVE_TOKEN',
       repo: `${selectedRepo.owner}/${selectedRepo.name}`,
       token: selectedRepo.token
     }, '*');
@@ -279,7 +255,7 @@ export default function Home() {
     };
 
     try {
-      await setDoc(doc(db, 'repositories', repoId), repoPayload);
+      await setDoc(doc(firestore, 'repositories', repoId), repoPayload);
       setNewOwner('');
       setNewName('');
       setShowAddRepo(false);
@@ -382,7 +358,7 @@ export default function Home() {
               disabled={authLoading}
               className="w-full py-3 bg-slate-900 text-white rounded-lg font-medium text-sm hover:bg-slate-800 transition shadow-sm flex items-center justify-center gap-2.5 disabled:opacity-70"
             >
-              <Github className="w-5 h-5 text-white" />
+              <GitHubLogo className="w-5 h-5" fill="white" />
               {authLoading ? 'Verbindung mit GitHub...' : 'Mit GitHub einloggen'}
             </button>
 
@@ -391,12 +367,6 @@ export default function Home() {
                 {authError}
               </div>
             )}
-          </div>
-
-          <div className="mt-8 text-center border-t border-slate-100 pt-6">
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Für die Anmeldung verwenden wir Firebase Authentication. Bitte stelle sicher, dass GitHub-Anmeldungen in deiner Firebase-Konsole aktiviert sind.
-            </p>
           </div>
         </div>
       </div>
@@ -408,7 +378,7 @@ export default function Home() {
       {/* 5. Invisible DOM Bridge for Extension (Option A) */}
       {selectedRepo && (
         <div
-          id="yc-active-token"
+          id="you-are-covered-active-token"
           data-token={selectedRepo.token}
           data-repo={`${selectedRepo.owner}/${selectedRepo.name}`}
           style={{ display: 'none' }}

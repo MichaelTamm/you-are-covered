@@ -1,13 +1,14 @@
 {
-  "name": "browser-extension",
+  "name": "you-are-covered-browser-extension",
   "private": true,
   "version": "1.0.0",
-  "description": "Browser extension for showing coverage in GitHub",
+  "description": "Browser extension for showing test coverage in GitHub",
   "scripts": {
+    "clean": "rm -f content.js popup.js",
     "build": "tsc"
   },
   "devDependencies": {
-    "@types/chrome": "^0.0.260",
-    "typescript": "~5.8.2"
+    "@types/chrome": "0.2.2",
+    "typescript": "7.0.2"
   }
 }
